@@ -56,6 +56,22 @@ class TranslationsTest {
         }
     }
 
+    /** Une apostrophe ou un guillemet droit doit être échappé (\' \"), sinon la compilation échoue. */
+    @Test
+    fun quotesAreEscaped() {
+        val files = res.listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!
+            .map { File(it, "strings.xml") }
+            .filter { it.exists() }
+        val text = Regex("<(string|item)[^>]*>(.*?)</(string|item)>")
+        for (file in files) {
+            for (m in text.findAll(file.readText())) {
+                val body = m.groupValues[2]
+                val bad = Regex("(?<!\\\\)['\"]").find(body)
+                assertTrue("${file.parentFile?.name} : apostrophe non échappée dans « $body »", bad == null)
+            }
+        }
+    }
+
     @Test
     fun everyTranslationIsDeclaredInLocaleConfig() {
         val config = File(res, "xml/locales_config.xml").readText()

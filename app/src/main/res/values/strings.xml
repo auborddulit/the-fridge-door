@@ -74,7 +74,7 @@
     <string name="symbol_none">No symbol</string>
     <string name="color_mark">Calendar color shown by</string>
     <string name="mark_bar">Bar on the left</string>
-    <string name="mark_symbol">Symbol (in the calendar's color)</string>
+    <string name="mark_symbol">Symbol (in the calendar\'s color)</string>
     <string name="bar_width">Bar width</string>
     <string name="dp_value">%1$d dp</string>
     <plurals name="until_minutes">

@@ -11,9 +11,15 @@ class WidgetConfigTest {
         val c = WidgetConfig(
             calendars = setOf(3, 11), taskLists = setOf(1), days = 30, headerPattern = "EEE d MMM",
             headerUppercase = false, language = "", textScale = 120, backgroundColor = 0x80102030.toInt(),
-            colorMark = WidgetConfig.MARK_SYMBOL, barWidth = 8, symbols = mapOf("cal:1" to "★", "list:1" to "☐"), symbolInSourceColor = false,
+            colorMark = WidgetConfig.MARK_SYMBOL, barWidth = 8, symbols = mapOf("cal:1" to "★", "list:1" to "☐"),
         )
         assertEquals(c, WidgetConfig.fromJson(JSONObject(c.toJson().toString())))
+    }
+
+    @Test
+    fun oldDotMarkBecomesSymbol() {
+        assertEquals(WidgetConfig.MARK_SYMBOL, WidgetConfig.fromJson(JSONObject("""{"colorMark":"dot"}""")).colorMark)
+        assertEquals(WidgetConfig.MARK_BAR, WidgetConfig.fromJson(JSONObject("""{"colorMark":"?"}""")).colorMark)
     }
 
     @Test

@@ -39,14 +39,15 @@ data class WidgetConfig(
     val backgroundColor: Int = 0x00000000,
     val ongoingColor: Int = 0xF0000000.toInt(),
     // ------------------------------------------------------------------ couleur de l'agenda, symboles
-    /** Marque de la couleur de l'agenda : [MARK_BAR], [MARK_DOT] ou [MARK_SYMBOL]. */
+    /** Couleur de l'agenda montrée par la barre ([MARK_BAR]) ou par le symbole ([MARK_SYMBOL]), pas les deux. */
     val colorMark: String = MARK_BAR,
     /** Épaisseur de la barre, en dp. */
     val barWidth: Int = 5,
-    /** Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → caractère (★, ♥, ☐…). */
+    /**
+     * Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → caractère (★, ♥, ☐…),
+     * utilisé avec [MARK_SYMBOL] ; sans symbole choisi : [DEFAULT_SYMBOL].
+     */
     val symbols: Map<String, String> = emptyMap(),
-    /** Symboles dans la couleur de leur agenda ou liste (sinon couleur du texte). Toujours vrai avec [MARK_SYMBOL]. */
-    val symbolInSourceColor: Boolean = true,
 ) {
     /** Symbole d'une source, ou null. */
     fun symbolOf(source: String): String? = symbols[source]?.takeIf { it.isNotEmpty() }
@@ -84,14 +85,12 @@ data class WidgetConfig(
         .put("ongoingColor", ongoingColor)
         .put("colorMark", colorMark)
         .put("barWidth", barWidth)
-        .put("symbolInSourceColor", symbolInSourceColor)
         .put("symbols", JSONObject().apply { symbols.toSortedMap().forEach { (k, v) -> put(k, v) } })
 
     companion object {
         const val MARK_BAR = "bar"
-        const val MARK_DOT = "dot"
         const val MARK_SYMBOL = "symbol"
-        private val MARKS = setOf(MARK_BAR, MARK_DOT, MARK_SYMBOL)
+        const val DEFAULT_SYMBOL = "●"
 
         /** Lecture tolérante : une valeur absente ou abîmée garde sa valeur par défaut. */
         fun fromJson(o: JSONObject): WidgetConfig {
@@ -122,9 +121,12 @@ data class WidgetConfig(
                 headerColor = o.optInt("headerColor", d.headerColor),
                 backgroundColor = o.optInt("backgroundColor", d.backgroundColor),
                 ongoingColor = o.optInt("ongoingColor", d.ongoingColor),
-                colorMark = o.optString("colorMark", d.colorMark).takeIf { it in MARKS } ?: d.colorMark,
+                // « dot » (v0.2) : la pastille est devenue le symbole par défaut, ●.
+                colorMark = when (o.optString("colorMark", d.colorMark)) {
+                    MARK_SYMBOL, "dot" -> MARK_SYMBOL
+                    else -> MARK_BAR
+                },
                 barWidth = o.optInt("barWidth", d.barWidth).coerceIn(1, 16),
-                symbolInSourceColor = o.optBoolean("symbolInSourceColor", d.symbolInSourceColor),
                 symbols = o.optJSONObject("symbols")?.let { m ->
                     m.keys().asSequence()
                         .mapNotNull { k -> CharSymbols.migrate(m.optString(k))?.let { k to it } }

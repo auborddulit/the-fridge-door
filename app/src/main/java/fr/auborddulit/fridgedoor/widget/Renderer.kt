@@ -141,9 +141,10 @@ object Renderer {
 
         private fun entry(e: Row.Entry) = RemoteViews(pkg, R.layout.row_entry).apply {
             val item = e.item
-            val symbol = config.symbolOf(item.source)
-            // Le symbole de l'agenda remplace l'emoji écrit en tête du titre (🎂 des anniversaires…).
-            setTextViewText(R.id.title, if (symbol != null) Titles.stripLeadingEmoji(item.title) else item.title)
+            val chosen = config.symbolOf(item.source)
+            val withSymbol = config.colorMark == WidgetConfig.MARK_SYMBOL
+            // Le symbole choisi pour l'agenda remplace l'emoji écrit en tête du titre (🎂 des anniversaires…).
+            setTextViewText(R.id.title, if (withSymbol && chosen != null) Titles.stripLeadingEmoji(item.title) else item.title)
             setTextColor(R.id.title, config.textColor)
             setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
             setInt(R.id.title, "setMaxLines", if (config.multilineTitle) 5 else 1)
@@ -163,35 +164,22 @@ object Renderer {
             setTextColor(R.id.until, soft)
             setTextViewTextSize(R.id.until, TypedValue.COMPLEX_UNIT_SP, UNTIL_SP * scale)
 
-            markColor(item, symbol)
+            markColor(item, if (withSymbol) chosen ?: WidgetConfig.DEFAULT_SYMBOL else null)
             setInt(R.id.row, "setBackgroundColor", if (e.ongoing) config.ongoingColor else 0)
             setOnClickFillInIntent(R.id.row, openItem(item))
         }
 
-        /** Couleur de l'agenda : barre, pastille ou symbole coloré (réglage « marque »). */
+        /** Couleur de l'agenda : la barre, ou le symbole ([symbol] non nul) dans la couleur de l'agenda. */
         private fun RemoteViews.markColor(item: AgendaItem, symbol: String?) {
             val color = if (item.color != 0) withAlpha(item.color, 0xFF) else withAlpha(config.textColor, 0x80)
-            val mark = config.colorMark
-            val bar = mark == WidgetConfig.MARK_BAR
-            setViewVisibility(R.id.bar, if (bar) View.VISIBLE else View.GONE)
-            if (bar) {
+            setViewVisibility(R.id.bar, if (symbol == null) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.symbol, if (symbol != null) View.VISIBLE else View.GONE)
+            if (symbol == null) {
                 setInt(R.id.bar, "setBackgroundColor", color)
                 setViewLayoutWidth(R.id.bar, config.barWidth.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
-            }
-            // Pastille : choisie, ou à défaut de symbole pour cet agenda.
-            val dot = mark == WidgetConfig.MARK_DOT || (mark == WidgetConfig.MARK_SYMBOL && symbol == null)
-            setViewVisibility(R.id.mark, if (dot) View.VISIBLE else View.GONE)
-            if (dot) {
-                setInt(R.id.mark, "setColorFilter", color)
-                val size = TITLE_SP * scale * 0.6f
-                setViewLayoutWidth(R.id.mark, size, TypedValue.COMPLEX_UNIT_SP)
-                setViewLayoutHeight(R.id.mark, size, TypedValue.COMPLEX_UNIT_SP)
-            }
-            setViewVisibility(R.id.symbol, if (symbol != null) View.VISIBLE else View.GONE)
-            if (symbol != null) {
+            } else {
                 setTextViewText(R.id.symbol, CharSymbols.display(symbol))
-                val colored = mark == WidgetConfig.MARK_SYMBOL || config.symbolInSourceColor
-                setTextColor(R.id.symbol, if (colored) color else config.textColor)
+                setTextColor(R.id.symbol, color)
                 setTextViewTextSize(R.id.symbol, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
             }
         }

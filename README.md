@@ -16,7 +16,7 @@ gardés, et ceux de Todo Agenda **s'importent** directement.
 |---|---|
 | **Sources** | agendas du téléphone (anniversaires compris, s'ils sont dans un agenda) ; listes de tâches de Tasks.org |
 | **Liste** | dates en en-tête (« SATURDAY, FEBRUARY 6, 2027 », format libre), journées entières d'abord, puis par heure |
-| **Éléments** | couleur de l'agenda (barre, pastille ou symbole coloré), symbole (un caractère) par agenda ou liste, titre, heure de début et de fin, lieu, « in 2 days », « Day 2/3 » sur plusieurs jours |
+| **Éléments** | couleur de l'agenda par une barre ou par un symbole (un caractère choisi par agenda ou liste), titre, heure de début et de fin, lieu, « in 2 days », « Day 2/3 » sur plusieurs jours |
 | **Tâches** | à leur échéance ; en retard : aujourd'hui ; sans date : tout en haut, au-dessus de la date du jour |
 | **Toucher** | un événement l'ouvre dans l'agenda, une tâche dans Tasks.org, une date ouvre ce jour dans l'agenda |
 | **Mise à jour** | dès qu'un agenda change, toutes les N minutes, et juste après minuit |
@@ -26,35 +26,15 @@ gardés, et ceux de Todo Agenda **s'importent** directement.
 Sources, nombre de jours, fréquence de mise à jour ; dates en en-tête (format, majuscules, trait,
 langue du widget) ; heure de fin, lieu, délai, titres sur plusieurs lignes, événements terminés,
 « (end of list) » ; taille du texte et couleurs (texte, dates, fond et son opacité, événement en cours) ;
-marque de la couleur de l'agenda (barre et son épaisseur, pastille, symbole coloré).
+couleur de l'agenda montrée par une barre (et son épaisseur) ou par un symbole.
 
 ### Symboles
 
-Chaque agenda et chaque liste de tâches peut avoir un symbole : un caractère de police
-(● ★ ♥ ✓ ☐ ✈ ♪…, une palette de 60, ou n'importe quel caractère tapé). Il prend la couleur du
-texte ou celle de son agenda ou de sa liste (réglage « Symbols in the color of their calendar or
-list », activé par défaut ; toujours avec la marque « symbole »), et s'affiche toujours en version
-texte, jamais en emoji couleur. Un symbole remplace l'emoji écrit en tête des titres de son agenda :
+Chaque agenda et chaque liste de tâches est marqué soit par une **barre** de sa couleur, soit par
+un **symbole** dans sa couleur : un caractère de police (● ★ ♥ ✓ ☐ ✈ ♪…, une palette de 60, ou
+n'importe quel caractère tapé), ● par défaut. Le symbole s'affiche toujours en version texte, jamais
+en emoji couleur, et remplace l'emoji écrit en tête des titres de son agenda :
 « 🎂 Mike (1980) » devient « ★ Mike (1980) ».
-
-### Format des dates
-
-Lettres de java.time : `EEEE` jour de la semaine, `EEE` jour court, `d` jour du mois, `MMMM` mois,
-`MMM` mois court, `yyyy` année, `'texte'` tel quel. En plus, comme dans Todo Agenda :
-`BBB` = Today / Tomorrow / Yesterday (sinon rien), `b` = nombre de jours depuis aujourd'hui.
-
-| Modèle | Résultat |
-|---|---|
-| `EEEE, MMMM d, yyyy` (majuscules) | SATURDAY, FEBRUARY 6, 2027 |
-| `BBB, EEEE d MMMM` | Today, Saturday 6 February |
-| `EEE d MMM` | Sat 6 Feb |
-
-### Import depuis Todo Agenda
-
-Dans Todo Agenda : réglages du widget › sauvegarder les réglages (fichier `.json`).
-Dans The Fridge Door : réglages du widget › « Import Todo Agenda settings… ». Les agendas et les
-listes sont retrouvés par leur identifiant, sinon par leur nom et leur compte ; ceux qui manquent
-sont signalés. Mieux vaut autoriser l'accès aux agendas et à Tasks.org avant d'importer.
 
 ## Installer
 

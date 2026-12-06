@@ -137,12 +137,13 @@ class ConfigActivity : Activity() {
             )
         }
 
-        note(getString(R.string.symbols_help))
+        val symbols = config.colorMark == WidgetConfig.MARK_SYMBOL
+        note(getString(if (symbols) R.string.symbols_help else R.string.symbols_with_bar))
         subheading(R.string.calendars)
         val calendars = CalendarSource.calendars(this)
         if (calendars.isEmpty() && CalendarSource.hasPermission(this)) note(getString(R.string.no_calendars))
         for (cal in calendars) {
-            sourceCheck(Sources.calendar(cal.id), cal.title, cal.account, cal.color, cal.id in config.calendars) { on ->
+            sourceCheck(Sources.calendar(cal.id), symbols, cal.title, cal.account, cal.color, cal.id in config.calendars) { on ->
                 config = config.copy(calendars = if (on) config.calendars + cal.id else config.calendars - cal.id)
             }
         }
@@ -156,7 +157,7 @@ class ConfigActivity : Activity() {
                 val lists = TasksOrgSource.lists(this)
                 if (lists.isEmpty()) note(getString(R.string.no_task_lists))
                 for (l in lists) {
-                    sourceCheck(Sources.taskList(l.id), l.title, l.account, l.color, l.id in config.taskLists) { on ->
+                    sourceCheck(Sources.taskList(l.id), symbols, l.title, l.account, l.color, l.id in config.taskLists) { on ->
                         config = config.copy(taskLists = if (on) config.taskLists + l.id else config.taskLists - l.id)
                     }
                 }
@@ -263,13 +264,18 @@ class ConfigActivity : Activity() {
         section(R.string.section_appearance)
         val marks = listOf(
             WidgetConfig.MARK_BAR to getString(R.string.mark_bar),
-            WidgetConfig.MARK_DOT to getString(R.string.mark_dot),
             WidgetConfig.MARK_SYMBOL to getString(R.string.mark_symbol),
         )
-        choice(R.string.color_mark, marks, config.colorMark) { config = config.copy(colorMark = it) }
-        toggle(R.string.symbol_in_source_color, config.symbolInSourceColor) { config = config.copy(symbolInSourceColor = it) }
-        slider(R.string.bar_width, 1, 12, config.barWidth, { getString(R.string.dp_value, it) }) {
-            config = config.copy(barWidth = it)
+        choice(R.string.color_mark, marks, config.colorMark) {
+            if (it != config.colorMark) {
+                config = config.copy(colorMark = it)
+                build() // les symboles ne se choisissent qu'en mode « symbole »
+            }
+        }
+        if (config.colorMark == WidgetConfig.MARK_BAR) {
+            slider(R.string.bar_width, 1, 12, config.barWidth, { getString(R.string.dp_value, it) }) {
+                config = config.copy(barWidth = it)
+            }
         }
         slider(R.string.text_size, 50, 200, config.textScale, { getString(R.string.percent, it) }) {
             config = config.copy(textScale = it)
@@ -407,7 +413,15 @@ class ConfigActivity : Activity() {
     )
 
     /** Case à cocher d'un agenda ou d'une liste, avec sa pastille de couleur, puis son symbole. */
-    private fun sourceCheck(source: String, title: String, account: String, color: Int, checked: Boolean, onSet: (Boolean) -> Unit) {
+    private fun sourceCheck(
+        source: String,
+        withSymbol: Boolean,
+        title: String,
+        account: String,
+        color: Int,
+        checked: Boolean,
+        onSet: (Boolean) -> Unit,
+    ) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -425,6 +439,10 @@ class ConfigActivity : Activity() {
             setOnCheckedChangeListener { _, on -> onSet(on) }
         }
         row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (!withSymbol) {
+            col.addView(row, matchWidth())
+            return
+        }
 
         // Symbole de cette source (un caractère) : touche pour le choisir.
         val symbol = TextView(this).apply {
@@ -437,8 +455,9 @@ class ConfigActivity : Activity() {
         }
         fun refresh() {
             val current = config.symbolOf(source)
-            // ◌ (cercle en pointillés) : pas encore de symbole.
-            symbol.text = if (current != null) CharSymbols.display(current) else "◌"
+            // Dans la couleur de la source ; sans symbole choisi : ● par défaut, estompé.
+            symbol.text = CharSymbols.display(current ?: WidgetConfig.DEFAULT_SYMBOL)
+            symbol.setTextColor(withAlpha(color, 0xFF))
             symbol.alpha = if (current != null) 1f else 0.5f
             symbol.contentDescription = getString(R.string.symbol_of, title)
         }

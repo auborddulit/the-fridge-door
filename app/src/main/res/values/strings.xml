@@ -66,8 +66,10 @@
     <string name="import_done">Todo Agenda settings imported — check them, then Save</string>
     <string name="import_done_missing">Imported. Not found on this phone: %1$s</string>
     <string name="import_unreadable_reason">Can\'t read this file: %1$s</string>
-    <string name="symbols_help">Tap the circle next to a calendar or a list to give it a symbol. A symbol replaces the emoji at the start of its titles (🎂 of birthdays…).</string>
+    <string name="symbols_help">Tap ◌ next to a calendar or a list to give it a symbol (★ ♥ ☐ ✈…, or any character). A symbol replaces the emoji at the start of its titles (🎂 of birthdays…).</string>
     <string name="symbol_of">Symbol for %1$s</string>
+    <string name="symbol_other">Or type any character:</string>
+    <string name="symbol_other_hint">e.g. ✻ ⚘ or a letter</string>
     <string name="symbol_none">No symbol</string>
     <string name="color_mark">Calendar color shown as</string>
     <string name="mark_bar">Bar on the left</string>

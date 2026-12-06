@@ -65,8 +65,10 @@
     <string name="import_done">Réglages de Todo Agenda importés — vérifie-les, puis Enregistrer</string>
     <string name="import_done_missing">Importés. Introuvables sur ce téléphone : %1$s</string>
     <string name="import_unreadable_reason">Impossible de lire ce fichier : %1$s</string>
-    <string name="symbols_help">Touche le cercle à côté d\'un agenda ou d\'une liste pour lui donner un symbole. Le symbole remplace l\'emoji en tête de ses titres (🎂 des anniversaires…).</string>
+    <string name="symbols_help">Touche ◌ à côté d\'un agenda ou d\'une liste pour lui donner un symbole (★ ♥ ☐ ✈…, ou n\'importe quel caractère). Le symbole remplace l\'emoji en tête de ses titres (🎂 des anniversaires…).</string>
     <string name="symbol_of">Symbole de %1$s</string>
+    <string name="symbol_other">Ou tape n\'importe quel caractère :</string>
+    <string name="symbol_other_hint">ex. ✻ ⚘ ou une lettre</string>
     <string name="symbol_none">Pas de symbole</string>
     <string name="color_mark">Couleur de l\'agenda affichée en</string>
     <string name="mark_bar">Barre à gauche</string>

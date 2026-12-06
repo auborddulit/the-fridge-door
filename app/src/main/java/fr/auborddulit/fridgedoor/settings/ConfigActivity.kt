@@ -21,7 +21,6 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -38,11 +37,11 @@ import fr.auborddulit.fridgedoor.core.toast
 import fr.auborddulit.fridgedoor.core.withAlpha
 import fr.auborddulit.fridgedoor.data.ConfigStore
 import fr.auborddulit.fridgedoor.data.WidgetConfig
+import fr.auborddulit.fridgedoor.format.CharSymbols
 import fr.auborddulit.fridgedoor.format.DatePattern
 import fr.auborddulit.fridgedoor.sources.CalendarSource
 import fr.auborddulit.fridgedoor.sources.TasksOrgSource
 import fr.auborddulit.fridgedoor.widget.Scheduler
-import fr.auborddulit.fridgedoor.widget.Symbols
 import fr.auborddulit.fridgedoor.widget.Updater
 import fr.auborddulit.fridgedoor.widget.relativeWords
 import java.io.FileNotFoundException
@@ -426,37 +425,31 @@ class ConfigActivity : Activity() {
         }
         row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        // Symbole de cette source : touche pour le choisir.
-        val tint = textColor()
-        val symbol = ImageView(this).apply {
-            val pad = dpi(10f)
-            setPadding(pad, pad, pad, pad)
-            setColorFilter(tint)
+        // Symbole de cette source (un caractère) : touche pour le choisir.
+        val symbol = TextView(this).apply {
+            textSize = 20f
+            gravity = Gravity.CENTER
             isClickable = true
             val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
             background = attrs.getDrawable(0)
             attrs.recycle()
         }
         fun refresh() {
-            symbol.setImageResource(Symbols.drawable(config.symbolOf(source)) ?: R.drawable.sym_none)
+            val current = config.symbolOf(source)
+            // ◌ (cercle en pointillés) : pas encore de symbole.
+            symbol.text = if (current != null) CharSymbols.display(current) else "◌"
+            symbol.alpha = if (current != null) 1f else 0.5f
             symbol.contentDescription = getString(R.string.symbol_of, title)
         }
         refresh()
         symbol.setOnClickListener {
-            SymbolPickerDialog.show(this, getString(R.string.symbol_of, title), tint) { picked ->
+            SymbolPickerDialog.show(this, getString(R.string.symbol_of, title), config.symbolOf(source)) { picked ->
                 config = config.copy(symbols = if (picked == null) config.symbols - source else config.symbols + (source to picked))
                 refresh()
             }
         }
         row.addView(symbol, LinearLayout.LayoutParams(dpi(44f), dpi(44f)))
         col.addView(row, matchWidth())
-    }
-
-    private fun textColor(): Int {
-        val a = obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
-        val c = a.getColor(0, 0xFF888888.toInt())
-        a.recycle()
-        return c
     }
 
     @Suppress("UseSwitchCompatOrMaterialCode")

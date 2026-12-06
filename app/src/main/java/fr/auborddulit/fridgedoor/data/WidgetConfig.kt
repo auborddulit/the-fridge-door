@@ -1,6 +1,7 @@
 package fr.auborddulit.fridgedoor.data
 
 import fr.auborddulit.fridgedoor.agenda.AgendaOptions
+import fr.auborddulit.fridgedoor.format.CharSymbols
 import fr.auborddulit.fridgedoor.format.DatePattern
 import org.json.JSONArray
 import org.json.JSONObject
@@ -42,7 +43,7 @@ data class WidgetConfig(
     val colorMark: String = MARK_BAR,
     /** Épaisseur de la barre, en dp. */
     val barWidth: Int = 5,
-    /** Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → nom du symbole. */
+    /** Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → caractère (★, ♥, ☐…). */
     val symbols: Map<String, String> = emptyMap(),
 ) {
     /** Symbole d'une source, ou null. */
@@ -121,7 +122,9 @@ data class WidgetConfig(
                 colorMark = o.optString("colorMark", d.colorMark).takeIf { it in MARKS } ?: d.colorMark,
                 barWidth = o.optInt("barWidth", d.barWidth).coerceIn(1, 16),
                 symbols = o.optJSONObject("symbols")?.let { m ->
-                    m.keys().asSequence().associateWith { m.optString(it) }.filterValues { it.isNotEmpty() }
+                    m.keys().asSequence()
+                        .mapNotNull { k -> CharSymbols.migrate(m.optString(k))?.let { k to it } }
+                        .toMap()
                 } ?: d.symbols,
             )
         }

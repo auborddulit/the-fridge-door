@@ -23,6 +23,7 @@ import fr.auborddulit.fridgedoor.core.localeOf
 import fr.auborddulit.fridgedoor.core.withAlpha
 import fr.auborddulit.fridgedoor.data.ConfigStore
 import fr.auborddulit.fridgedoor.data.WidgetConfig
+import fr.auborddulit.fridgedoor.format.CharSymbols
 import fr.auborddulit.fridgedoor.format.DatePattern
 import fr.auborddulit.fridgedoor.format.RelativeWords
 import fr.auborddulit.fridgedoor.settings.ConfigActivity
@@ -140,7 +141,7 @@ object Renderer {
 
         private fun entry(e: Row.Entry) = RemoteViews(pkg, R.layout.row_entry).apply {
             val item = e.item
-            val symbol = Symbols.drawable(config.symbolOf(item.source))
+            val symbol = config.symbolOf(item.source)
             // Le symbole de l'agenda remplace l'emoji écrit en tête du titre (🎂 des anniversaires…).
             setTextViewText(R.id.title, if (symbol != null) Titles.stripLeadingEmoji(item.title) else item.title)
             setTextColor(R.id.title, config.textColor)
@@ -168,7 +169,7 @@ object Renderer {
         }
 
         /** Couleur de l'agenda : barre, pastille ou symbole coloré (réglage « marque »). */
-        private fun RemoteViews.markColor(item: AgendaItem, symbol: Int?) {
+        private fun RemoteViews.markColor(item: AgendaItem, symbol: String?) {
             val color = if (item.color != 0) withAlpha(item.color, 0xFF) else withAlpha(config.textColor, 0x80)
             val mark = config.colorMark
             val bar = mark == WidgetConfig.MARK_BAR
@@ -188,11 +189,9 @@ object Renderer {
             }
             setViewVisibility(R.id.symbol, if (symbol != null) View.VISIBLE else View.GONE)
             if (symbol != null) {
-                setImageViewResource(R.id.symbol, symbol)
-                setInt(R.id.symbol, "setColorFilter", if (mark == WidgetConfig.MARK_SYMBOL) color else config.textColor)
-                val size = TITLE_SP * scale * 1.1f
-                setViewLayoutWidth(R.id.symbol, size, TypedValue.COMPLEX_UNIT_SP)
-                setViewLayoutHeight(R.id.symbol, size, TypedValue.COMPLEX_UNIT_SP)
+                setTextViewText(R.id.symbol, CharSymbols.display(symbol))
+                setTextColor(R.id.symbol, if (mark == WidgetConfig.MARK_SYMBOL) color else config.textColor)
+                setTextViewTextSize(R.id.symbol, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
             }
         }
 

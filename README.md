@@ -32,8 +32,9 @@ marque de la couleur de l'agenda (barre et son épaisseur, pastille, symbole col
 
 Chaque agenda et chaque liste de tâches peut avoir un symbole : un caractère de police
 (● ★ ♥ ✓ ☐ ✈ ♪…, une palette de 60, ou n'importe quel caractère tapé). Il prend la couleur du
-texte, ou celle de l'agenda (marque « symbole »), et s'affiche toujours en version texte, jamais en
-emoji couleur. Un symbole remplace l'emoji écrit en tête des titres de son agenda :
+texte ou celle de son agenda ou de sa liste (réglage « Symbols in the color of their calendar or
+list », activé par défaut ; toujours avec la marque « symbole »), et s'affiche toujours en version
+texte, jamais en emoji couleur. Un symbole remplace l'emoji écrit en tête des titres de son agenda :
 « 🎂 Mike (1980) » devient « ★ Mike (1980) ».
 
 ### Format des dates

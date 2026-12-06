@@ -190,7 +190,8 @@ object Renderer {
             setViewVisibility(R.id.symbol, if (symbol != null) View.VISIBLE else View.GONE)
             if (symbol != null) {
                 setTextViewText(R.id.symbol, CharSymbols.display(symbol))
-                setTextColor(R.id.symbol, if (mark == WidgetConfig.MARK_SYMBOL) color else config.textColor)
+                val colored = mark == WidgetConfig.MARK_SYMBOL || config.symbolInSourceColor
+                setTextColor(R.id.symbol, if (colored) color else config.textColor)
                 setTextViewTextSize(R.id.symbol, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
             }
         }

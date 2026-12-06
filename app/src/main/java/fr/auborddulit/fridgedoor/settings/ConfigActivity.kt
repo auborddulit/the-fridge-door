@@ -267,6 +267,7 @@ class ConfigActivity : Activity() {
             WidgetConfig.MARK_SYMBOL to getString(R.string.mark_symbol),
         )
         choice(R.string.color_mark, marks, config.colorMark) { config = config.copy(colorMark = it) }
+        toggle(R.string.symbol_in_source_color, config.symbolInSourceColor) { config = config.copy(symbolInSourceColor = it) }
         slider(R.string.bar_width, 1, 12, config.barWidth, { getString(R.string.dp_value, it) }) {
             config = config.copy(barWidth = it)
         }

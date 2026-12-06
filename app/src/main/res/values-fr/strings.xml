@@ -74,6 +74,7 @@
     <string name="mark_bar">Barre à gauche</string>
     <string name="mark_dot">Pastille</string>
     <string name="mark_symbol">Symbole en couleur (pastille s\'il n\'y en a pas)</string>
+    <string name="symbol_in_source_color">Symboles dans la couleur de leur agenda ou liste</string>
     <string name="bar_width">Épaisseur de la barre</string>
     <string name="dp_value">%1$d dp</string>
     <plurals name="until_minutes">

@@ -11,7 +11,7 @@ class WidgetConfigTest {
         val c = WidgetConfig(
             calendars = setOf(3, 11), taskLists = setOf(1), days = 30, headerPattern = "EEE d MMM",
             headerUppercase = false, language = "", textScale = 120, backgroundColor = 0x80102030.toInt(),
-            colorMark = WidgetConfig.MARK_SYMBOL, barWidth = 8, symbols = mapOf("cal:1" to "★", "list:1" to "☐"),
+            colorMark = WidgetConfig.MARK_SYMBOL, barWidth = 8, symbols = mapOf("cal:1" to "★", "list:1" to "☐"), symbolInSourceColor = false,
         )
         assertEquals(c, WidgetConfig.fromJson(JSONObject(c.toJson().toString())))
     }

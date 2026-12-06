@@ -45,6 +45,8 @@ data class WidgetConfig(
     val barWidth: Int = 5,
     /** Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → caractère (★, ♥, ☐…). */
     val symbols: Map<String, String> = emptyMap(),
+    /** Symboles dans la couleur de leur agenda ou liste (sinon couleur du texte). Toujours vrai avec [MARK_SYMBOL]. */
+    val symbolInSourceColor: Boolean = true,
 ) {
     /** Symbole d'une source, ou null. */
     fun symbolOf(source: String): String? = symbols[source]?.takeIf { it.isNotEmpty() }
@@ -82,6 +84,7 @@ data class WidgetConfig(
         .put("ongoingColor", ongoingColor)
         .put("colorMark", colorMark)
         .put("barWidth", barWidth)
+        .put("symbolInSourceColor", symbolInSourceColor)
         .put("symbols", JSONObject().apply { symbols.toSortedMap().forEach { (k, v) -> put(k, v) } })
 
     companion object {
@@ -121,6 +124,7 @@ data class WidgetConfig(
                 ongoingColor = o.optInt("ongoingColor", d.ongoingColor),
                 colorMark = o.optString("colorMark", d.colorMark).takeIf { it in MARKS } ?: d.colorMark,
                 barWidth = o.optInt("barWidth", d.barWidth).coerceIn(1, 16),
+                symbolInSourceColor = o.optBoolean("symbolInSourceColor", d.symbolInSourceColor),
                 symbols = o.optJSONObject("symbols")?.let { m ->
                     m.keys().asSequence()
                         .mapNotNull { k -> CharSymbols.migrate(m.optString(k))?.let { k to it } }

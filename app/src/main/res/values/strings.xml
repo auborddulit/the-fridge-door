@@ -75,6 +75,7 @@
     <string name="mark_bar">Bar on the left</string>
     <string name="mark_dot">Dot</string>
     <string name="mark_symbol">Colored symbol (dot if none)</string>
+    <string name="symbol_in_source_color">Symbols in the color of their calendar or list</string>
     <string name="bar_width">Bar width</string>
     <string name="dp_value">%1$d dp</string>
     <plurals name="until_minutes">

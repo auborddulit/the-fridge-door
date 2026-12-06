@@ -32,7 +32,7 @@ object Scheduler {
             cancel(context)
             return
         }
-        val minutes = ids.mapNotNull { ConfigStore.load(context, it)?.refreshMinutes }.minOrNull() ?: 10
+        val minutes = ids.toList().mapNotNull { ConfigStore.load(context, it)?.refreshMinutes }.minOrNull() ?: 10
         val interval = minutes * 60_000L
         val am = context.getSystemService(AlarmManager::class.java)
         am.setInexactRepeating(

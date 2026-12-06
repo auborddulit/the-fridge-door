@@ -16,7 +16,7 @@ gardés, et ceux de Todo Agenda **s'importent** directement.
 |---|---|
 | **Sources** | agendas du téléphone (anniversaires compris, s'ils sont dans un agenda) ; listes de tâches de Tasks.org |
 | **Liste** | dates en en-tête (« SATURDAY, FEBRUARY 6, 2027 », format libre), journées entières d'abord, puis par heure |
-| **Éléments** | barre de couleur de l'agenda, titre, heure de début et de fin, lieu, « in 2 days », « Day 2/3 » sur plusieurs jours |
+| **Éléments** | couleur de l'agenda (barre, pastille ou symbole coloré), symbole en trait fin par agenda ou liste, titre, heure de début et de fin, lieu, « in 2 days », « Day 2/3 » sur plusieurs jours |
 | **Tâches** | à leur échéance ; en retard : aujourd'hui ; sans date : tout en haut, au-dessus de la date du jour |
 | **Toucher** | un événement l'ouvre dans l'agenda, une tâche dans Tasks.org, une date ouvre ce jour dans l'agenda |
 | **Mise à jour** | dès qu'un agenda change, toutes les N minutes, et juste après minuit |
@@ -25,7 +25,14 @@ gardés, et ceux de Todo Agenda **s'importent** directement.
 
 Sources, nombre de jours, fréquence de mise à jour ; dates en en-tête (format, majuscules, trait,
 langue du widget) ; heure de fin, lieu, délai, titres sur plusieurs lignes, événements terminés,
-« (end of list) » ; taille du texte et couleurs (texte, dates, fond et son opacité, événement en cours).
+« (end of list) » ; taille du texte et couleurs (texte, dates, fond et son opacité, événement en cours) ;
+marque de la couleur de l'agenda (barre et son épaisseur, pastille, symbole coloré).
+
+### Symboles
+
+Chaque agenda et chaque liste de tâches peut avoir un symbole en trait fin (gâteau, cadeau, bière,
+travail, maison, case à cocher… 22 au choix, dans le style d'Arcticons). Un symbole remplace l'emoji
+écrit en tête des titres de son agenda : « 🎂 Mike (1980) » devient le gâteau suivi de « Mike (1980) ».
 
 ### Format des dates
 
@@ -66,11 +73,12 @@ signé avec une clé de debug et rien n'est publié.
 ```
 app/src/main/java/fr/auborddulit/fridgedoor/
 ├─ format/    DatePattern : format libre des dates (testé)
-├─ agenda/    AgendaBuilder : événements et tâches → lignes du widget ; TimeUntil (testés)
+├─ agenda/    AgendaBuilder : événements et tâches → lignes du widget ; TimeUntil, Titles (testés)
 ├─ data/      WidgetConfig (réglages d'un widget, JSON, testé), ConfigStore
 ├─ sources/   CalendarSource (agendas d'Android), TasksOrgSource (Tasks.org)
-├─ widget/    AgendaWidget, Renderer (mise en forme), Scheduler (mises à jour), OpenActivity (relais)
-├─ settings/  ConfigActivity (réglages), TodoAgendaImport (testé), ColorPickerDialog
+├─ widget/    AgendaWidget, Renderer (mise en forme), Scheduler (mises à jour), OpenActivity (relais),
+│             Symbols (res/drawable/sym_*.xml)
+├─ settings/  ConfigActivity (réglages), TodoAgendaImport (testé), ColorPickerDialog, SymbolPickerDialog
 └─ MainActivity
 ```
 

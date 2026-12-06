@@ -11,13 +11,16 @@ class WidgetConfigTest {
         val c = WidgetConfig(
             calendars = setOf(3, 11), taskLists = setOf(1), days = 30, headerPattern = "EEE d MMM",
             headerUppercase = false, language = "", textScale = 120, backgroundColor = 0x80102030.toInt(),
+            colorMark = WidgetConfig.MARK_SYMBOL, barWidth = 8, symbols = mapOf("cal:1" to "cake", "list:1" to "task"),
         )
         assertEquals(c, WidgetConfig.fromJson(JSONObject(c.toJson().toString())))
     }
 
     @Test
     fun missingOrBrokenValuesKeepDefaults() {
-        val c = WidgetConfig.fromJson(JSONObject("""{"days":-5,"headerPattern":"  ","textScale":"gros","calendars":[1,"x",2]}"""))
+        val c = WidgetConfig.fromJson(
+            JSONObject("""{"days":-5,"headerPattern":"  ","textScale":"gros","calendars":[1,"x",2],"colorMark":"arc-en-ciel","symbols":{"cal:2":""}}"""),
+        )
         assertEquals(1, c.days)
         assertEquals(WidgetConfig().headerPattern, c.headerPattern)
         assertEquals(WidgetConfig().textScale, c.textScale)

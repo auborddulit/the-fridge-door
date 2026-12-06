@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import fr.auborddulit.fridgedoor.agenda.AgendaItem
 import fr.auborddulit.fridgedoor.agenda.Kind
+import fr.auborddulit.fridgedoor.agenda.Sources
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -94,6 +95,7 @@ object TasksOrgSource {
                         end = dueMillis,
                         allDay = allDay,
                         color = if (listId >= 0) colors[c.getLong(listId)] ?: 0 else 0,
+                        source = if (listId >= 0) Sources.taskList(c.getLong(listId)) else "",
                     )
                 }
             }

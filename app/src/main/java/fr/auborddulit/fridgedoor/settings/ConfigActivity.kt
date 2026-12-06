@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -20,6 +21,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -28,6 +30,7 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.annotation.StringRes
 import fr.auborddulit.fridgedoor.R
+import fr.auborddulit.fridgedoor.agenda.Sources
 import fr.auborddulit.fridgedoor.core.dpi
 import fr.auborddulit.fridgedoor.core.inLanguage
 import fr.auborddulit.fridgedoor.core.localeOf
@@ -39,8 +42,10 @@ import fr.auborddulit.fridgedoor.format.DatePattern
 import fr.auborddulit.fridgedoor.sources.CalendarSource
 import fr.auborddulit.fridgedoor.sources.TasksOrgSource
 import fr.auborddulit.fridgedoor.widget.Scheduler
+import fr.auborddulit.fridgedoor.widget.Symbols
 import fr.auborddulit.fridgedoor.widget.Updater
 import fr.auborddulit.fridgedoor.widget.relativeWords
+import java.io.FileNotFoundException
 import java.time.LocalDate
 import org.json.JSONObject
 
@@ -133,11 +138,12 @@ class ConfigActivity : Activity() {
             )
         }
 
+        note(getString(R.string.symbols_help))
         subheading(R.string.calendars)
         val calendars = CalendarSource.calendars(this)
         if (calendars.isEmpty() && CalendarSource.hasPermission(this)) note(getString(R.string.no_calendars))
         for (cal in calendars) {
-            sourceCheck(cal.title, cal.account, cal.color, cal.id in config.calendars) { on ->
+            sourceCheck(Sources.calendar(cal.id), cal.title, cal.account, cal.color, cal.id in config.calendars) { on ->
                 config = config.copy(calendars = if (on) config.calendars + cal.id else config.calendars - cal.id)
             }
         }
@@ -151,7 +157,7 @@ class ConfigActivity : Activity() {
                 val lists = TasksOrgSource.lists(this)
                 if (lists.isEmpty()) note(getString(R.string.no_task_lists))
                 for (l in lists) {
-                    sourceCheck(l.title, l.account, l.color, l.id in config.taskLists) { on ->
+                    sourceCheck(Sources.taskList(l.id), l.title, l.account, l.color, l.id in config.taskLists) { on ->
                         config = config.copy(taskLists = if (on) config.taskLists + l.id else config.taskLists - l.id)
                     }
                 }
@@ -256,6 +262,15 @@ class ConfigActivity : Activity() {
 
     private fun appearanceSection() {
         section(R.string.section_appearance)
+        val marks = listOf(
+            WidgetConfig.MARK_BAR to getString(R.string.mark_bar),
+            WidgetConfig.MARK_DOT to getString(R.string.mark_dot),
+            WidgetConfig.MARK_SYMBOL to getString(R.string.mark_symbol),
+        )
+        choice(R.string.color_mark, marks, config.colorMark) { config = config.copy(colorMark = it) }
+        slider(R.string.bar_width, 1, 12, config.barWidth, { getString(R.string.dp_value, it) }) {
+            config = config.copy(barWidth = it)
+        }
         slider(R.string.text_size, 50, 200, config.textScale, { getString(R.string.percent, it) }) {
             config = config.copy(textScale = it)
         }
@@ -301,15 +316,37 @@ class ConfigActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         val uri = data?.data
         if (requestCode != REQ_IMPORT || resultCode != RESULT_OK || uri == null) return
-        val text = try {
-            contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-        } catch (e: Exception) {
+        // Lecture hors de l'écran : un fichier sur Nextcloud ou dans un cloud peut mettre du temps à arriver.
+        Thread {
+            val read = try {
+                Result.success(readText(uri))
+            } catch (e: Exception) {
+                Result.failure<String>(e)
+            }
+            runOnUiThread {
+                read.fold(
+                    onSuccess = { applyImport(it) },
+                    onFailure = { e ->
+                        toast(getString(R.string.import_unreadable_reason, e.message ?: e.javaClass.simpleName))
+                    },
+                )
+            }
+        }.start()
+    }
+
+    /** Contenu du fichier choisi ; un fichier « virtuel » (certains clouds) est demandé en copie. */
+    private fun readText(uri: Uri): String {
+        val bytes = try {
+            contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        } catch (e: FileNotFoundException) {
             null
-        }
-        if (text == null) {
-            toast(getString(R.string.import_unreadable))
-            return
-        }
+        } ?: contentResolver.openTypedAssetFileDescriptor(uri, "*/*", null)?.use { afd ->
+            afd.createInputStream().use { it.readBytes() }
+        } ?: throw FileNotFoundException(uri.toString())
+        return bytes.decodeToString().removePrefix("\uFEFF")
+    }
+
+    private fun applyImport(text: String) {
         val calendars = CalendarSource.calendars(this).map { SourceRef(it.id, it.title, it.account) }
         val lists = TasksOrgSource.lists(this).map { SourceRef(it.id, it.title, it.account) }
         val result = try {
@@ -369,9 +406,13 @@ class ConfigActivity : Activity() {
         matchWidth(),
     )
 
-    /** Case à cocher d'un agenda ou d'une liste, avec sa pastille de couleur. */
-    private fun sourceCheck(title: String, account: String, color: Int, checked: Boolean, onSet: (Boolean) -> Unit) {
-        col.addView(CheckBox(this).apply {
+    /** Case à cocher d'un agenda ou d'une liste, avec sa pastille de couleur, puis son symbole. */
+    private fun sourceCheck(source: String, title: String, account: String, color: Int, checked: Boolean, onSet: (Boolean) -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val box = CheckBox(this).apply {
             text = if (account.isEmpty() || account == title) title else "$title  ·  $account"
             isChecked = checked
             val dot = GradientDrawable().apply {
@@ -382,7 +423,40 @@ class ConfigActivity : Activity() {
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, dot, null)
             compoundDrawablePadding = dpi(8f)
             setOnCheckedChangeListener { _, on -> onSet(on) }
-        })
+        }
+        row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        // Symbole de cette source : touche pour le choisir.
+        val tint = textColor()
+        val symbol = ImageView(this).apply {
+            val pad = dpi(10f)
+            setPadding(pad, pad, pad, pad)
+            setColorFilter(tint)
+            isClickable = true
+            val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
+            background = attrs.getDrawable(0)
+            attrs.recycle()
+        }
+        fun refresh() {
+            symbol.setImageResource(Symbols.drawable(config.symbolOf(source)) ?: R.drawable.sym_none)
+            symbol.contentDescription = getString(R.string.symbol_of, title)
+        }
+        refresh()
+        symbol.setOnClickListener {
+            SymbolPickerDialog.show(this, getString(R.string.symbol_of, title), tint) { picked ->
+                config = config.copy(symbols = if (picked == null) config.symbols - source else config.symbols + (source to picked))
+                refresh()
+            }
+        }
+        row.addView(symbol, LinearLayout.LayoutParams(dpi(44f), dpi(44f)))
+        col.addView(row, matchWidth())
+    }
+
+    private fun textColor(): Int {
+        val a = obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
+        val c = a.getColor(0, 0xFF888888.toInt())
+        a.recycle()
+        return c
     }
 
     @Suppress("UseSwitchCompatOrMaterialCode")

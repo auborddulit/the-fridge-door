@@ -23,7 +23,15 @@ data class AgendaItem(
     val allDay: Boolean,
     val color: Int,
     val location: String? = null,
+    /** Agenda ou liste d'origine ([Sources.calendar] / [Sources.taskList]) : symbole, réglages. */
+    val source: String = "",
 )
+
+/** Clés des agendas et des listes de tâches, pour les réglages par source (symbole…). */
+object Sources {
+    fun calendar(id: Long) = "cal:$id"
+    fun taskList(id: Long) = "list:$id"
+}
 
 /** Une ligne du widget. */
 sealed class Row {

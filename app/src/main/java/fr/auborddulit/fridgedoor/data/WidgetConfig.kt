@@ -37,7 +37,17 @@ data class WidgetConfig(
     val headerColor: Int = 0xFFCCCCCC.toInt(),
     val backgroundColor: Int = 0x00000000,
     val ongoingColor: Int = 0xF0000000.toInt(),
+    // ------------------------------------------------------------------ couleur de l'agenda, symboles
+    /** Marque de la couleur de l'agenda : [MARK_BAR], [MARK_DOT] ou [MARK_SYMBOL]. */
+    val colorMark: String = MARK_BAR,
+    /** Épaisseur de la barre, en dp. */
+    val barWidth: Int = 5,
+    /** Symbole par agenda ou liste (clé : Sources.calendar / Sources.taskList) → nom du symbole. */
+    val symbols: Map<String, String> = emptyMap(),
 ) {
+    /** Symbole d'une source, ou null. */
+    fun symbolOf(source: String): String? = symbols[source]?.takeIf { it.isNotEmpty() }
+
     fun agendaOptions() = AgendaOptions(
         days = days,
         hideEnded = hideEnded,
@@ -69,8 +79,16 @@ data class WidgetConfig(
         .put("headerColor", headerColor)
         .put("backgroundColor", backgroundColor)
         .put("ongoingColor", ongoingColor)
+        .put("colorMark", colorMark)
+        .put("barWidth", barWidth)
+        .put("symbols", JSONObject().apply { symbols.toSortedMap().forEach { (k, v) -> put(k, v) } })
 
     companion object {
+        const val MARK_BAR = "bar"
+        const val MARK_DOT = "dot"
+        const val MARK_SYMBOL = "symbol"
+        private val MARKS = setOf(MARK_BAR, MARK_DOT, MARK_SYMBOL)
+
         /** Lecture tolérante : une valeur absente ou abîmée garde sa valeur par défaut. */
         fun fromJson(o: JSONObject): WidgetConfig {
             val d = WidgetConfig()
@@ -100,6 +118,11 @@ data class WidgetConfig(
                 headerColor = o.optInt("headerColor", d.headerColor),
                 backgroundColor = o.optInt("backgroundColor", d.backgroundColor),
                 ongoingColor = o.optInt("ongoingColor", d.ongoingColor),
+                colorMark = o.optString("colorMark", d.colorMark).takeIf { it in MARKS } ?: d.colorMark,
+                barWidth = o.optInt("barWidth", d.barWidth).coerceIn(1, 16),
+                symbols = o.optJSONObject("symbols")?.let { m ->
+                    m.keys().asSequence().associateWith { m.optString(it) }.filterValues { it.isNotEmpty() }
+                } ?: d.symbols,
             )
         }
     }

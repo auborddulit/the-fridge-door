@@ -7,6 +7,7 @@ import android.provider.CalendarContract
 import android.util.Log
 import fr.auborddulit.fridgedoor.agenda.AgendaItem
 import fr.auborddulit.fridgedoor.agenda.Kind
+import fr.auborddulit.fridgedoor.agenda.Sources
 
 /** Un agenda du téléphone (synchronisé par DAVx5, par exemple). */
 data class CalendarInfo(val id: Long, val title: String, val account: String, val color: Int, val visible: Boolean)
@@ -74,6 +75,7 @@ object CalendarSource {
                         allDay = c.getInt(5) != 0,
                         color = c.getInt(7),
                         location = c.getString(4)?.takeIf { it.isNotBlank() },
+                        source = Sources.calendar(c.getLong(6)),
                     )
                 }
             }

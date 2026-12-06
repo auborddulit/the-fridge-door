@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts in English (default language). Translations: values-<lang>/strings.xml, same keys. -->
+<resources>
+    <string name="app_name" translatable="false">The Fridge Door</string>
+    <string name="widget_description">Your upcoming events and tasks, day by day</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="end_of_list">(end of list)</string>
+    <string name="day_x_of_y">Day %1$d/%2$d</string>
+    <string name="overdue">Overdue</string>
+    <string name="empty_setup">Tap to set up this widget</string>
+    <string name="empty_permission">Calendar access needed — tap to allow</string>
+    <string name="empty_nothing">Nothing coming up</string>
+    <string name="no_app_to_open">No app to open this</string>
+    <string name="main_help">Add the widget from your home screen: long press on an empty spot, Widgets, then The Fridge Door. Its settings open when you add it; you can open them again from here, or by tapping the edit button of your launcher.</string>
+    <string name="main_no_widget">No widget on the home screen yet.</string>
+    <string name="main_configure">Settings of widget %1$d</string>
+    <string name="config_subtitle">Widget settings. Nothing is saved until you tap Save.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_value">%1$s: %2$s</string>
+    <string name="percent">%1$d%%</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="section_sources">Sources</string>
+    <string name="calendar_permission_needed">The widget needs access to your calendars to show your events.</string>
+    <string name="allow_calendar">Allow calendar access</string>
+    <string name="import_todoagenda">Import Todo Agenda settings…</string>
+    <string name="calendars">Calendars</string>
+    <string name="no_calendars">No calendars on this phone.</string>
+    <string name="tasks">Tasks (Tasks.org)</string>
+    <string name="tasks_not_installed">Tasks.org is not installed.</string>
+    <string name="allow_tasks">Allow Tasks.org access</string>
+    <string name="no_task_lists">No task lists in Tasks.org.</string>
+    <string name="undated_tasks">Show tasks without a date (at the top)</string>
+    <string name="section_period">Period</string>
+    <string name="days_shown">Days shown</string>
+    <string name="refresh_every">Refresh every</string>
+    <string name="section_headers">Date headers</string>
+    <string name="show_headers">Show dates</string>
+    <string name="header_format">Date format</string>
+    <string name="header_format_help">Letters: EEEE weekday, EEE short weekday, d day, MMMM month, MMM short month, yyyy year, \'text\' as is. Ours: BBB = Today / Tomorrow / Yesterday, b = days from today.</string>
+    <string name="examples">Examples…</string>
+    <string name="format_invalid">Invalid format: %1$s</string>
+    <string name="uppercase">Capital letters</string>
+    <string name="header_line">Line under the date</string>
+    <string name="widget_language">Widget language (dates, Today, in 2 days…)</string>
+    <string name="language_phone">Phone language</string>
+    <string name="section_entries">Events and tasks</string>
+    <string name="show_end_time">End time</string>
+    <string name="show_location">Location</string>
+    <string name="show_time_until">Time until (in 2 days, in 3 h)</string>
+    <string name="multiline_title">Titles on several lines</string>
+    <string name="hide_ended">Hide events that are over</string>
+    <string name="end_of_list_message">“(end of list)” at the bottom</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="text_size">Text size</string>
+    <string name="color_text">Text</string>
+    <string name="color_headers">Dates</string>
+    <string name="color_background">Background</string>
+    <string name="background_opacity">Background opacity</string>
+    <string name="color_ongoing">Ongoing event</string>
+    <string name="ongoing_opacity">Ongoing event opacity</string>
+    <string name="import_unreadable">Unreadable file</string>
+    <string name="import_not_todoagenda">This file is not a Todo Agenda settings backup</string>
+    <string name="import_done">Todo Agenda settings imported — check them, then Save</string>
+    <string name="import_done_missing">Imported. Not found on this phone: %1$s</string>
+    <plurals name="until_minutes">
+        <item quantity="one">in %d min</item>
+        <item quantity="other">in %d min</item>
+    </plurals>
+    <plurals name="until_hours">
+        <item quantity="one">in %d h</item>
+        <item quantity="other">in %d h</item>
+    </plurals>
+    <plurals name="until_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+</resources>
